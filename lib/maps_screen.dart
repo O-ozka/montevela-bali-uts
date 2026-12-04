@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MapsScreen extends StatefulWidget {
   const MapsScreen({super.key});
@@ -11,52 +12,42 @@ class MapsScreen extends StatefulWidget {
 }
 
 class _MapsScreenState extends State<MapsScreen> {
-  // BRANDING MONTEVELA
-  static const Color primaryColor = Color(0xFF288080);
-  static const Color secondaryColor = Color(0xFF505250);
-  static const Color backgroundColor = Color(0xFFF0ECE1);
-  static const Color textColor = Color(0xFF202020);
-
-  // MAP CONTROLLER
   final MapController mapController = MapController();
 
-  // SELECTED LOCATION
   Map<String, dynamic>? selectedLocation;
 
-  // LOCATION DATA
+  // Data lokasi Montevela
   final List<Map<String, dynamic>> locations = [
     {
       'name': 'Montevela Glamping Kintamani',
-      'category': 'Glamping',
-      'address':
-          'Jl. Pendakian Gn. Batur No.88, Kintamani, Bali',
+      'address': 'Kintamani, Bangli, Bali',
       'position': LatLng(
         -8.25531455616453,
         115.39854663916803,
       ),
+      'category': 'Glamping',
     },
     {
       'name': 'Montevela Villa Kuta Bali',
-      'category': 'Villa',
-      'address':
-          'Jl. Pararaton No.4, Legian, Kuta, Bali',
+      'address': 'Legian, Kuta, Badung, Bali',
       'position': LatLng(
         -8.705497760572477,
         115.18028739684529,
       ),
+      'category': 'Villa',
     },
     {
       'name': 'Ray Fish by Montevela',
-      'category': 'Cruise',
       'address': 'Pelabuhan Sanur, Bali',
       'position': LatLng(
         -8.670854579552392,
         115.26080466800981,
       ),
+      'category': 'Cruise',
     },
   ];
 
-  // SELECT LOCATION
+  // Memilih lokasi
   void selectLocation(Map<String, dynamic> location) {
     final LatLng position = location['position'];
 
@@ -67,58 +58,97 @@ class _MapsScreenState extends State<MapsScreen> {
     mapController.move(position, 14);
   }
 
+  // Membuka Google Maps
+  Future<void> openGoogleMaps() async {
+    if (selectedLocation == null) return;
+
+    final LatLng position = selectedLocation!['position'];
+
+    final Uri googleMapsUrl = Uri.parse(
+      'https://www.google.com/maps/dir/?api=1'
+      '&destination=${position.latitude},${position.longitude}'
+      '&travelmode=driving',
+    );
+
+    try {
+      final bool launched = await launchUrl(
+        googleMapsUrl,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka Google Maps.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Terjadi kesalahan saat membuka Google Maps.'),
+        ),
+      );
+    }
+  }
+
+  // Kembali menampilkan seluruh lokasi
+  void showAllLocations() {
+    setState(() {
+      selectedLocation = null;
+    });
+
+    mapController.move(
+      const LatLng(-8.55, 115.20),
+      9,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: const Color(0xFFF0ECE1),
 
-      // APP BAR
+      // App Bar
       appBar: AppBar(
-        backgroundColor: backgroundColor,
-        elevation: 0,
-
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: primaryColor,
-            size: 20,
-          ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-
         title: const Text(
           'Explore Our Locations',
           style: TextStyle(
-            color: primaryColor,
-            fontSize: 20,
+            color: Color(0xFF202020),
             fontWeight: FontWeight.bold,
           ),
         ),
-
-        centerTitle: true,
+        backgroundColor: const Color(0xFFF0ECE1),
+        elevation: 0,
+        iconTheme: const IconThemeData(
+          color: Color(0xFF202020),
+        ),
+        actions: [
+          IconButton(
+            onPressed: showAllLocations,
+            icon: const Icon(Icons.public),
+            tooltip: 'Show all locations',
+          ),
+        ],
       ),
 
-      // BODY
       body: Column(
         children: [
 
-          // MAP SECTION
+          // PETA
           Expanded(
             flex: 3,
-
             child: FlutterMap(
               mapController: mapController,
-
               options: const MapOptions(
                 initialCenter: LatLng(-8.55, 115.20),
                 initialZoom: 9,
               ),
-
               children: [
 
-                // OPEN STREET MAP
+                // OpenStreetMap
                 TileLayer(
                   urlTemplate:
                       'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -126,7 +156,7 @@ class _MapsScreenState extends State<MapsScreen> {
                       'com.example.montevela_bali',
                 ),
 
-                // LOCATION MARKERS
+                // Marker lokasi
                 MarkerLayer(
                   markers: locations.map((location) {
                     final LatLng position =
@@ -140,18 +170,16 @@ class _MapsScreenState extends State<MapsScreen> {
                       point: position,
                       width: 50,
                       height: 60,
-
                       child: GestureDetector(
                         onTap: () {
                           selectLocation(location);
                         },
-
                         child: Icon(
                           Icons.location_on,
                           color: isSelected
                               ? Colors.orange
-                              : primaryColor,
-                          size: isSelected ? 52 : 45,
+                              : const Color(0xFF288080),
+                          size: 45,
                         ),
                       ),
                     );
@@ -161,117 +189,110 @@ class _MapsScreenState extends State<MapsScreen> {
             ),
           ),
 
-          // LOCATION INFORMATION SECTION
+          // INFORMASI LOKASI DAN DAFTAR
           Expanded(
             flex: 2,
-
             child: Column(
               children: [
 
-                // SELECTED LOCATION CARD
+                // Kartu lokasi terpilih
                 if (selectedLocation != null)
                   Container(
                     width: double.infinity,
-
                     margin: const EdgeInsets.fromLTRB(
                       16, 12, 16, 4,
                     ),
-
                     padding: const EdgeInsets.all(14),
-
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
                     ),
-
                     child: Column(
                       crossAxisAlignment:
                           CrossAxisAlignment.start,
-
                       children: [
 
-                        // CATEGORY
                         Text(
                           selectedLocation!['category'],
                           style: const TextStyle(
-                            color: primaryColor,
+                            color: Color(0xFF288080),
                             fontWeight: FontWeight.bold,
-                            fontSize: 12,
                           ),
                         ),
 
                         const SizedBox(height: 6),
 
-                        // NAME
                         Text(
                           selectedLocation!['name'],
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: textColor,
+                            color: Color(0xFF202020),
                           ),
                         ),
 
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 4),
 
-                        // ADDRESS
-                        Row(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                        Text(
+                          selectedLocation!['address'],
+                          style: const TextStyle(
+                            color: Color(0xFF505250),
+                          ),
+                        ),
 
-                          children: [
-                            const Icon(
-                              Icons.location_on_outlined,
-                              color: primaryColor,
-                              size: 17,
-                            ),
+                        const SizedBox(height: 12),
 
-                            const SizedBox(width: 5),
-
-                            Expanded(
-                              child: Text(
-                                selectedLocation!['address'],
-                                style: const TextStyle(
-                                  color: secondaryColor,
-                                  fontSize: 12,
-                                ),
+                        // Tombol Get Directions
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: openGoogleMaps,
+                            icon: const Icon(Icons.directions),
+                            label: const Text('Get Directions'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  const Color(0xFF288080),
+                              foregroundColor: Colors.white,
+                              padding:
+                                  const EdgeInsets.symmetric(
+                                vertical: 13,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(10),
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
                   ),
 
-                // LOCATION TITLE
+                // Judul daftar lokasi
                 const Padding(
                   padding: EdgeInsets.fromLTRB(
-                    16, 10, 16, 8,
+                    16, 10, 16, 6,
                   ),
-
                   child: Align(
                     alignment: Alignment.centerLeft,
-
                     child: Text(
                       'Our Locations',
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: textColor,
+                        color: Color(0xFF202020),
                       ),
                     ),
                   ),
                 ),
 
-                // LOCATION LIST
+                // Daftar lokasi
                 Expanded(
                   child: ListView.builder(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                     ),
-
                     itemCount: locations.length,
-
                     itemBuilder: (context, index) {
                       final location = locations[index];
 
@@ -283,66 +304,36 @@ class _MapsScreenState extends State<MapsScreen> {
                         color: isSelected
                             ? const Color(0xFFE2EFEB)
                             : Colors.white,
-
-                        elevation: 0,
-
                         margin: const EdgeInsets.only(
                           bottom: 10,
                         ),
-
-                        shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(14),
-                        ),
-
                         child: ListTile(
-                          contentPadding:
-                              const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 5,
-                          ),
-
-                          // LOCATION ICON
                           leading: const CircleAvatar(
-                            backgroundColor: primaryColor,
-
+                            backgroundColor:
+                                Color(0xFF288080),
                             child: Icon(
                               Icons.location_on,
                               color: Colors.white,
                             ),
                           ),
 
-                          // LOCATION NAME
                           title: Text(
                             location['name'],
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: textColor,
                             ),
                           ),
 
-                          // LOCATION ADDRESS
                           subtitle: Text(
                             '${location['category']} • '
                             '${location['address']}',
-
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: secondaryColor,
-                            ),
-
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                           ),
 
                           trailing: const Icon(
                             Icons.arrow_forward_ios,
-                            size: 15,
-                            color: primaryColor,
+                            size: 16,
                           ),
 
-                          // SELECT LOCATION
                           onTap: () {
                             selectLocation(location);
                           },
