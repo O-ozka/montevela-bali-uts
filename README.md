@@ -9,9 +9,9 @@
     <td><img src="https://github.com/user-attachments/assets/99b2a8eb-b00e-41d8-90ee-2f8248369e0b" width="200"></td>
   </tr>
   <tr>
-    <td><img width="720" height="1600" alt="image" src="https://github.com/user-attachments/assets/3bdd5912-daea-4820-8f91-fff3b5c78c5f" width="200"></td>
+    <td><img src="https://github.com/user-attachments/assets/3bdd5912-daea-4820-8f91-fff3b5c78c5f" width="200"></td>
     <td><img src="https://github.com/user-attachments/assets/ea3d6ac7-70f2-42db-941c-4013269992a9" width="200"></td>
-    <td><img src="https://github.com/user-attachments/assets/0b76faed-b655-4038-a958-cb6cdf4f4dd5" width="200"></td>
+    <td><img src="https://github.com/user-attachments/assets/6de98ade-a7fd-4507-b3d7-5a983a6e95b1" width="200"></td>
   </tr>
   <tr>
     <td><img src="https://github.com/user-attachments/assets/7269b5ad-fac4-4987-aafd-ad3469cf6903" width="200"></td>
