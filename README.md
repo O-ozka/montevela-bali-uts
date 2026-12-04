@@ -1,6 +1,6 @@
 RIZKA FEBRIYANTI
 24552011211
-<img width="720" height="1600" alt="image" src="https://github.com/user-attachments/assets/2ee7c7d5-1675-418d-84b4-f9bcbe0017b9" />
+<img width="72" height="160" alt="image" src="https://github.com/user-attachments/assets/2ee7c7d5-1675-418d-84b4-f9bcbe0017b9" />
 <img width="720" height="1600" alt="image" src="https://github.com/user-attachments/assets/f285c5a5-c307-46ec-80f5-516f5187a974" />
 <img width="317" height="1280" alt="image" src="https://github.com/user-attachments/assets/99b2a8eb-b00e-41d8-90ee-2f8248369e0b" />
 <img width="720" height="1600" alt="image" src="https://github.com/user-attachments/assets/7b86e63d-2dca-428b-aefd-6cdecdd5f049" />
