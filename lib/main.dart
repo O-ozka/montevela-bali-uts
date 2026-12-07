@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'maps_screen.dart';
+import 'profile_screen.dart';
 
 void main() {
   runApp(const MontevelaApp());
@@ -143,9 +144,19 @@ class _HomePageState extends State<HomePage> {
         ),
       );
     } else if (index == 3) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile page akan segera kita buat.'),
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ProfileScreen(
+            onLogout: () {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => const LoginScreen(),
+                ),
+                (route) => false,
+              );
+            },
+          ),
         ),
       );
     }
